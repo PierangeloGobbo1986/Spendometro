@@ -4,7 +4,7 @@ App di famiglia per la gestione delle spese condivise, sviluppata per due person
 
 **In uso su:** `https://pierangelogobbo1986.github.io/Spendometro/`
 
-**Versione corrente:** 3.12.1
+**Versione corrente:** 3.12.2
 
 ---
 
@@ -26,7 +26,7 @@ Un ibrido fra Splitwise e Spendee: tiene traccia delle spese personali e condivi
 **Spese e entrate**
 - Inserimento rapido con calcolatrice integrata (supporta espressioni matematiche)
 - Categorie a cinque livelli (L1 spese/entrate, L2 fisse/variabili/stipendio/altre entrate, L3/L4/L5 personalizzabili), con emoji automatica
-- Etichette libere con autocompletamento, utili per raggruppare spese di viaggi o eventi
+- Etichette libere con autocompletamento, utili per raggruppare spese di viaggi o eventi; ogni campo etichetta ha una X per svuotarlo con un tocco
 - Spese condivise al 50% o in percentuale personalizzata con l'altro utente, con calcolo automatico del saldo reciproco (Conguaglio)
 - Spese condivise con persone esterne (terzi): pagina dedicata e separata dalla schermata Spese, con gestione delle persone, calcolo dei debiti incrociati organizzato per persona, ed elenco dei movimenti con l'importo totale della spesa di gruppo. È un registro puramente di calcolo: non genera movimenti automatici, la spesa realmente sostenuta va registrata a mano nella schermata Spese, normale o condivisa con l'altro utente a seconda dei casi
 
@@ -52,7 +52,7 @@ Ogni foto ha la propria inquadratura, condivisa fra i due utenti: toccando una m
 
 **Report**
 - Grafici a istogrammi scorrevoli per fisse/variabili/entrate, patrimoni, differenza entrate-uscite, selezionabili per mese o anno
-- Analisi per categoria con selezione multipla a qualsiasi livello della tassonomia, confronto fianco a fianco, filtro per etichetta
+- Analisi per categoria con selezione multipla a qualsiasi livello della tassonomia, confronto fianco a fianco, filtro per etichetta. Con il solo filtro per etichetta, senza categorie scelte, uscite ed entrate restano separate: colonna rossa per le uscite e verde per le entrate, ciascuna con la sua somma (`SERIE_PER_TIPO`), invece di un unico totale che le sommava
 - Rilevazioni patrimoniali (conti bancari e di investimento) con andamento storico
 - Esportazione in Excel con un foglio per sezione, numeri nativi pronti per calcoli e grafici personalizzati
 
@@ -113,6 +113,10 @@ Il codice vive in un solo file trasformato da Babel a runtime, quindi un errore 
 Per modificare `index.html` da script, la sostituzione di stringhe in Python con un `assert` prima di ogni `replace` è il metodo più affidabile: se il codice atteso non è più quello, lo script si ferma invece di corrompere il file in silenzio.
 
 ## Storico versioni
+
+**3.12.2**
+- Report, sezione 4: con il solo filtro per etichetta l'analisi sommava spese e rimborsi in un unico "Totale" (per la missione a Bruxelles 1.124,30 € di uscite più 1.236,49 € di entrate davano 2.360,79 €). Ora mostra due colonne, rossa per le uscite e verde per le entrate, ciascuna con la sua somma in legenda, anche toccando un singolo periodo. L'esportazione Excel della sezione ha di conseguenza le colonne Uscite ed Entrate. Con le categorie selezionate non cambia nulla: ogni categoria è già solo di spesa o solo di entrata.
+- Campo etichetta: una X a destra svuota il campo con un tocco. Il campo è lo stesso componente ovunque, quindi la X compare nel filtro della sezione 4, nel modulo di inserimento e nell'applicazione delle etichette in blocco.
 
 **3.12.1**
 - Foto dell'intestazione più alta: 168 px sotto la barra di stato invece di 128.

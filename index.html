@@ -139,7 +139,7 @@ function debitiPerPersona(docs){
     .sort((a,b)=>ordine(a)-ordine(b)||a.localeCompare(b));
   return persone.map(p=>({nome:p,voci:risultati.filter(r=>r.da===p)})).filter(x=>x.voci.length>0);
 }
-const APP_VERSION = "3.12.1";
+const APP_VERSION = "3.12.2";
 const BACKUP_EMAIL_DEFAULT = ""; // impostato dall'app, non nel codice pubblico
 const other = (u) => (u === "pierangelo" ? "martina" : "pierangelo");
 
@@ -431,6 +431,14 @@ function EtichettaInput({value,onChange,options,placeholder}){
         <input placeholder={placeholder} value={value} onFocus={()=>setOpen(true)}
           onChange={e=>onChange(e.target.value)}
           style={{flex:1,border:"none",padding:"11px 10px",fontSize:16,borderRadius:10,background:"transparent",minWidth:0}} />
+        {value && (
+          <button type="button" onClick={()=>{onChange("");setOpen(false);}} aria-label="Cancella etichetta"
+            style={{background:"none",border:"none",padding:"0 4px 0 6px",display:"flex",alignItems:"center",flex:"0 0 auto"}}>
+            <span style={{width:20,height:20,borderRadius:10,background:"#B7C0CA",display:"flex",alignItems:"center",justifyContent:"center"}}>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </span>
+          </button>
+        )}
         {options && options.length>0 && (
           <button type="button" onClick={()=>setOpen(o=>!o)} aria-label="Etichette esistenti"
             style={{background:"none",border:"none",padding:"0 11px",display:"flex",alignItems:"center",color:T.muted}}>
@@ -2123,6 +2131,12 @@ function Report({tx,user,meta,balances,fb,say,cats}){
 /* ---------- Analisi per categoria: selezione multipla, confronto fianco a fianco, filtro etichetta ---------- */
 const PALETTE_SERIE=["#1F3A5F","#7A5AA8","#B8860B","#0E8A6A","#C0432C"];
 const MAX_NODI=5;
+// con il solo filtro per etichetta (nessuna categoria scelta) uscite ed entrate restano separate:
+// sommarle fra loro darebbe un numero senza significato (es. spese di una trasferta piu' i rimborsi)
+const SERIE_PER_TIPO=[
+  {id:"USCITE",name:"Uscite",tipo:"expense",color:T.out},
+  {id:"ENTRATE",name:"Entrate",tipo:"income",color:T.in},
+];
 const L2S_ANALISI=[["fisse","Fisse"],["variabili","Variabili"],["stipendio","Stipendio"],["altre_entrate","Altre entrate"]];
 
 function NodeRow({label,indent,hasChildren,expanded,onToggleExp,selected,onToggleSel,disabled,swatch}){
@@ -2178,7 +2192,7 @@ function AnalisiCategoria({cats,mine,meta,scale,pkey,longLab,Bars,onData}){
     mine.forEach(({t,q})=>{
       if(etF && (t.etichetta||"").trim().toLowerCase()!==etF) return;
       const ids=nodiDi(t);
-      const match = nodi.length ? nodi.filter(n=>ids.includes(n.id)) : [{id:"ALL",name:"Totale"}];
+      const match = nodi.length ? nodi.filter(n=>ids.includes(n.id)) : SERIE_PER_TIPO.filter(x=>x.tipo===t.type);
       if(!match.length) return;
       const pk=pkey(t.date);
       periodi[pk]=periodi[pk]||{k:pk};
@@ -2190,7 +2204,8 @@ function AnalisiCategoria({cats,mine,meta,scale,pkey,longLab,Bars,onData}){
     return {rows,movimenti:movs};
   },[mine,nodi,etF,scale]);
 
-  const serie = nodi.length ? nodi : (attivo ? [{id:"ALL",name:"Totale"}] : []);
+  // ogni serie porta il suo colore: categorie dalla tavolozza, per tipo rosso (uscite) e verde (entrate)
+  const serie = nodi.length ? nodi.map((n,i)=>({...n,color:PALETTE_SERIE[i]})) : (attivo ? SERIE_PER_TIPO : []);
   const keys = serie.map(s=>s.id);
   const totali = Object.fromEntries(serie.map(s=>[s.id, rows.reduce((sum,r)=>sum+(r[s.id]||0),0)]));
   // riga del periodo toccato nel grafico, se c'e': la legenda mostra questa invece del totale generale
@@ -2280,13 +2295,13 @@ function AnalisiCategoria({cats,mine,meta,scale,pkey,longLab,Bars,onData}){
       <>
         <Card style={{marginTop:8}}>
           {rows.length===0 ? <div style={{fontSize:13.5,color:T.muted,padding:"6px 0"}}>Nessun movimento per questa selezione.</div> : (<>
-            <Bars rows={rows} keys={keys} colors={serie.map((_,i)=>PALETTE_SERIE[i])} labelKey="k"
+            <Bars rows={rows} keys={keys} colors={serie.map(x=>x.color)} labelKey="k"
               onBarClick={setSelPeriod} activeKey={selPeriod} />
             <div style={{fontSize:11,color:T.muted,marginTop:4}}>{selPeriod?("Totale "+longLab(selPeriod)+":"):"Totale del periodo mostrato:"}</div>
             <div style={{display:"flex",flexWrap:"wrap",gap:10,fontSize:11,color:T.muted,marginTop:2}}>
-              {serie.map((sname,i)=>(
+              {serie.map(sname=>(
                 <span key={sname.id} style={{display:"flex",alignItems:"center",gap:4}}>
-                  <span style={{width:9,height:9,borderRadius:2,background:PALETTE_SERIE[i],flexShrink:0}} />
+                  <span style={{width:9,height:9,borderRadius:2,background:sname.color,flexShrink:0}} />
                   {sname.name}: <b style={{color:T.ink}}>{eur(totaliLegenda[sname.id]||0)}</b>
                 </span>
               ))}
